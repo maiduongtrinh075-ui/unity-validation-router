@@ -65,13 +65,18 @@ file_patterns:
 
 ## Dependencies
 
-Requires `unity-cli-loop` with these skills:
+Requires [unity-cli-loop](https://github.com/maiduongtrinh075-ui/unity-cli-loop) package with these skills:
 - `uloop-compile` - Project compilation
 - `uloop-run-tests` - EditMode test execution
 - `uloop-control-play-mode` - PlayMode control
 - `uloop-screenshot` - Visual evidence capture
 - `uloop-get-logs` - Log collection
 - `uloop-execute-dynamic-code` - Runtime state inspection
+
+Install dependency:
+```bash
+git clone https://github.com/maiduongtrinh075-ui/unity-cli-loop.git
+```
 
 ## Usage
 
