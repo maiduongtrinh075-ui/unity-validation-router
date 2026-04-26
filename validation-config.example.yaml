@@ -1,0 +1,130 @@
+# Unity Validation Router - Configuration Example
+# Copy this file to your project root as `validation-config.yaml` and customize.
+
+# Version of this config schema (for future compatibility)
+config_version: "1.0"
+
+# ============================================================
+# CORE INVARIANTS
+# Key behaviors that must not regress. Add your project-specific
+# invariants here. The router will check these during validation.
+# ============================================================
+invariants:
+  # Example invariants - customize for your project
+  - name: "input_lock_during_animation"
+    description: "Input must stay locked during critical animations"
+    check_hint: "Inspect InputLock.IsLocked during PlayMode"
+
+  - name: "no_direct_view_mutation"
+    description: "View must not mutate model state directly"
+    check_hint: "Static review: look for Model writes in View classes"
+
+  - name: "controller_phase_cleanup"
+    description: "Controller must not leave system stuck in intermediate phase"
+    check_hint: "Probe Controller.CurrentPhase after action completion"
+
+  - name: "scene_wiring_integrity"
+    description: "Scene and prefab wiring must match script assumptions"
+    check_hint: "Editor inspection: check serialized references"
+
+# ============================================================
+# KEY CLASSES
+# Core classes to probe during runtime debugging.
+# The router uses these for dynamic code inspection.
+# ============================================================
+key_classes:
+  # Primary controller - main game flow controller
+  controller:
+    class_name: "GameController"  # Change to your controller class
+    assembly: "Assembly-CSharp"
+
+  # State machine or phase enum
+  state_machine:
+    enum_name: "GamePhase"  # Change to your phase/enum
+    assembly: "Assembly-CSharp"
+
+  # Input lock mechanism
+  input_lock:
+    class_name: "InputManager"
+    property_name: "IsLocked"
+    assembly: "Assembly-CSharp"
+
+  # Selection system (if applicable)
+  selection:
+    class_name: "SelectionManager"
+    property_name: "CurrentSelection"
+    assembly: "Assembly-CSharp"
+
+# ============================================================
+# FILE PATH PATTERNS
+# Customize these patterns to match your project structure.
+# Used for routing hints when change type is unclear.
+# ============================================================
+file_patterns:
+  model_rules:
+    - "Scripts/Model/**"
+    - "Scripts/Rules/**"
+    - "Scripts/Logic/**"
+
+  controller_state_machine:
+    - "Scripts/Controller/**"
+    - "Scripts/StateMachines/**"
+    - "Scripts/Flow/**"
+
+  input_interaction:
+    - "Scripts/Input/**"
+    - "Scripts/Interaction/**"
+    - "Scripts/Player/**"
+
+  animation_timing:
+    - "Scripts/Animation/**"
+    - "Scripts/Tween/**"
+    - "Scripts/Effects/**"
+
+  scene_prefab:
+    - "Assets/Scenes/**"
+    - "Assets/Prefabs/**"
+
+  ui_hud:
+    - "Scripts/UI/**"
+    - "Scripts/HUD/**"
+    - "Assets/UI/**"
+
+  project_settings:
+    - "ProjectSettings/**"
+    - "Packages/**"
+
+# ============================================================
+# TEST CONFIGURATION
+# Settings for EditMode test execution.
+# ============================================================
+tests:
+  # Assembly names to run tests from (empty = all)
+  test_assemblies:
+    - "Tests"
+    - "EditMode.Tests"
+
+  # Categories to include/exclude
+  include_categories: []
+  exclude_categories:
+    - "Integration"
+    - "Slow"
+
+# ============================================================
+# ACCEPTANCE THRESHOLDS
+# Minimum requirements for acceptance verdicts.
+# ============================================================
+acceptance:
+  # Required layers for pre-acceptance sweep
+  pre_acceptance_layers:
+    - static
+    - editmode
+    - editor
+    - playmode
+
+  # Minimum evidence count for PlayMode bugs
+  min_screenshots: 2  # before and after
+  min_log_captures: 1
+
+  # Whether to allow "conditionally acceptable" verdicts
+  allow_conditional: true
