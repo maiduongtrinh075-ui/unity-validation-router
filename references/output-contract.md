@@ -92,6 +92,389 @@ If any validation layers could not run, list:
 
 If issues occurred, reference [troubleshooting.md](troubleshooting.md) for relevant solutions.
 
+## JSON Schema Output
+<!-- JSON Schema 输出：多 Agent 协同所需的结构化格式 -->
+
+For multi-agent collaboration (e.g., Claude → Codex pipeline), use this JSON format instead of Markdown. This enables lossless data transfer between agents.
+
+### Schema Definition
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/maiduongtrinh075-ui/unity-validation-router/schemas/validation-report.json",
+  "title": "Unity Validation Report",
+  "description": "Structured output from unity-validation-router for multi-agent collaboration",
+  "type": "object",
+  "required": ["route", "layers", "verdict", "timestamp"],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of report generation"
+    },
+    "route": {
+      "type": "object",
+      "required": ["class", "reason"],
+      "properties": {
+        "class": {
+          "type": "string",
+          "enum": [
+            "model_rules",
+            "controller_state_machine",
+            "input_interaction",
+            "animation_input_lock",
+            "scene_prefab_wiring",
+            "ui_hud",
+            "project_settings",
+            "playmode_runtime_bug",
+            "pre_acceptance_sweep"
+          ],
+          "description": "Change classification type"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why this route was chosen"
+        },
+        "files": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Files that drove classification"
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "required": ["static", "editmode", "editor", "playmode"],
+      "properties": {
+        "static": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["ran", "skipped_by_route", "blocked"]
+            },
+            "duration_ms": { "type": "integer" },
+            "findings": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "editmode": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["ran", "skipped_by_route", "blocked"]
+            },
+            "tests_run": { "type": "integer" },
+            "tests_passed": { "type": "integer" },
+            "tests_failed": { "type": "integer" },
+            "duration_ms": { "type": "integer" },
+            "findings": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "editor": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["ran", "skipped_by_route", "blocked"]
+            },
+            "compilation_success": { "type": "boolean" },
+            "hierarchy_issues": { "type": "array", "items": { "type": "string" } },
+            "prefab_issues": { "type": "array", "items": { "type": "string" } },
+            "duration_ms": { "type": "integer" },
+            "findings": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "playmode": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["ran", "skipped_by_route", "blocked"]
+            },
+            "scene_loaded": { "type": "string" },
+            "interactions_tested": { "type": "integer" },
+            "duration_ms": { "type": "integer" },
+            "findings": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "description": { "type": "string" },
+              "timestamp": { "type": "string" }
+            }
+          }
+        },
+        "logs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": { "type": "string", "enum": ["info", "warning", "error"] },
+              "message": { "type": "string" },
+              "timestamp": { "type": "string" },
+              "stack_trace": { "type": "string" }
+            }
+          }
+        },
+        "state_snapshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "class_name": { "type": "string" },
+              "property": { "type": "string" },
+              "value": {},
+              "expected_value": {},
+              "match": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "message"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["pass", "issue", "warning", "info"]
+          },
+          "error_code": { "type": "string" },
+          "message": { "type": "string" },
+          "location": {
+            "type": "object",
+            "properties": {
+              "file": { "type": "string" },
+              "line": { "type": "integer" },
+              "object": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "unity_side_completion": {
+      "type": "object",
+      "properties": {
+        "completed": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "not_completed": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["status", "reason"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["acceptable", "conditionally_acceptable", "not_acceptable"]
+        },
+        "reason": { "type": "string" },
+        "confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Confidence level of the verdict"
+        }
+      }
+    },
+    "next_action": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["command", "manual_verification", "code_change", "investigation"]
+        },
+        "description": { "type": "string" },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "description"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^UVR-[PERTO][0-9]{3}$"
+          },
+          "description": { "type": "string" },
+          "layer": { "type": "string" },
+          "action_required": { "type": "string" }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "skill_version": { "type": "string" },
+        "unity_version": { "type": "string" },
+        "project_name": { "type": "string" },
+        "agent_id": { "type": "string" }
+      }
+    }
+  }
+}
+```
+
+### JSON Output Example
+
+```json
+{
+  "timestamp": "2026-04-27T10:30:00Z",
+  "route": {
+    "class": "input_interaction",
+    "reason": "Files under Scripts/Input/ and symptom appears after interactions",
+    "files": ["Scripts/Input/ClickHandler.cs", "Scripts/Input/InputManager.cs"]
+  },
+  "layers": {
+    "static": {
+      "status": "ran",
+      "duration_ms": 150,
+      "findings": ["No null reference risks in click path"]
+    },
+    "editmode": {
+      "status": "skipped_by_route"
+    },
+    "editor": {
+      "status": "ran",
+      "compilation_success": true,
+      "hierarchy_issues": [],
+      "prefab_issues": [],
+      "duration_ms": 2000,
+      "findings": ["Scene wiring verified"]
+    },
+    "playmode": {
+      "status": "ran",
+      "scene_loaded": "MainScene",
+      "interactions_tested": 5,
+      "duration_ms": 15000,
+      "findings": ["Input lock stuck after third action"]
+    }
+  },
+  "evidence": {
+    "screenshots": [
+      {
+        "path": "evidence/before_click.png",
+        "description": "Baseline before interaction",
+        "timestamp": "2026-04-27T10:30:05Z"
+      },
+      {
+        "path": "evidence/after_stuck.png",
+        "description": "State after input lock stuck",
+        "timestamp": "2026-04-27T10:30:20Z"
+      }
+    ],
+    "logs": [
+      {
+        "level": "warning",
+        "message": "InputLock not released after action completion",
+        "timestamp": "2026-04-27T10:30:18Z"
+      }
+    ],
+    "state_snapshots": [
+      {
+        "class_name": "InputManager",
+        "property": "IsLocked",
+        "value": true,
+        "expected_value": false,
+        "match": false
+      },
+      {
+        "class_name": "GameController",
+        "property": "CurrentPhase",
+        "value": "WaitingForAction",
+        "expected_value": "Idle",
+        "match": false
+      }
+    ]
+  },
+  "findings": [
+    {
+      "type": "issue",
+      "error_code": "UVR-E003",
+      "message": "Input lock stuck after action completion",
+      "location": {
+        "file": "Scripts/Input/InputManager.cs",
+        "line": 45
+      }
+    },
+    {
+      "type": "issue",
+      "error_code": "UVR-E003",
+      "message": "Controller phase stuck in WaitingForAction",
+      "location": {
+        "object": "GameController"
+      }
+    }
+  ],
+  "unity_side_completion": {
+    "completed": ["compile", "scene_inspection", "playmode_repro", "state_probe"],
+    "not_completed": []
+  },
+  "verdict": {
+    "status": "not_acceptable",
+    "reason": "System becomes permanently non-interactive after valid repro path",
+    "confidence": "high"
+  },
+  "next_action": {
+    "type": "investigation",
+    "description": "Inspect action completion callback and unlock path in InputManager.cs",
+    "priority": "high"
+  },
+  "blockers": [],
+  "metadata": {
+    "skill_version": "1.1.0",
+    "unity_version": "2022.3.15f1",
+    "project_name": "StrategyGame"
+  }
+}
+```
+
+### Usage for Multi-Agent Pipeline
+
+When downstream agent (e.g., Codex) needs to analyze validation results:
+
+1. Claude executes validation with `$unity-validation-router`
+2. Router outputs JSON report (not Markdown)
+3. JSON is passed directly to Codex agent
+4. Codex parses structured data without interpretation loss
+
+```text
+Claude: Validate input changes → JSON report
+        ↓
+Codex: Parse JSON → Analyze findings → Generate fix suggestions
+```
+
+This eliminates:
+- Markdown parsing ambiguity
+- Information loss in human-readable formatting
+- Manual state extraction for downstream analysis
+
 ## Short Example
 <!-- 简短示例 -->
 

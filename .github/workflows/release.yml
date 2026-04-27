@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  update-changelog:
+    name: Post-Release Updates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Get release version
+        run: |
+          echo "RELEASE_VERSION=${{ github.event.release.tag_name }}" >> $GITHUB_ENV
+
+      - name: Verify version consistency
+        run: |
+          tag_version="${RELEASE_VERSION#v}"
+          skill_version=$(grep -Po 'version:\s*"\K[^"]+' SKILL.md | head -1)
+
+          echo "Release: $tag_version, SKILL.md: $skill_version"
+
+          if [ "$tag_version" != "$skill_version" ]; then
+            echo "Version mismatch detected"
+            exit 1
+          fi
+
+      - name: Create release summary
+        run: |
+          echo "## Release $RELEASE_VERSION" >> summary.md
+          echo "" >> summary.md
+          echo "Files in this release:" >> summary.md
+          find . -type f -not -path './.git/*' -not -path './.github/*' >> summary.md
+
+      - name: Upload release summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-summary
+          path: summary.md

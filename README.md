@@ -92,6 +92,66 @@ Or for pre-acceptance sweep:
 Run full pre-acceptance validation using $unity-validation-router
 ```
 
+### Usage Examples
+
+#### Example 1: Model/Rules Validation
+When you change pure business logic:
+
+```
+Validate the scoring logic changes in Scripts/Rules/ScoringSystem.cs
+```
+
+Router will use: **Static + EditMode** (cheapest route for deterministic logic)
+
+#### Example 2: Input/Interaction Validation
+When you modify input handling:
+
+```
+Validate the click detection changes in Scripts/Input/ClickHandler.cs
+```
+
+Router will use: **Static + Editor + PlayMode** (requires runtime input testing)
+
+#### Example 3: Scene/Prefab Wiring
+When you update scenes or prefabs:
+
+```
+Check if the prefab references are correctly wired after adding new components
+```
+
+Router will use: **Static + Editor** (inspect serialized references)
+
+#### Example 4: PlayMode-Only Bug
+When a bug appears only during gameplay:
+
+```
+Debug the issue where clicking works initially but stops responding after a few actions
+```
+
+Router will use: **Static + Editor + PlayMode + Probes** (full runtime debugging)
+
+#### Example 5: Pre-Acceptance Sweep
+Before merging a feature branch:
+
+```
+Run complete pre-acceptance validation for the animation system changes
+```
+
+Router will use: **All layers** (compile, tests, scene audit, smoke test)
+
+### Quick Reference
+
+| Change Type | Validation Layers | Invoke Example |
+|-------------|-------------------|----------------|
+| Model/Rules | Static + EditMode | `Validate the rules in Scripts/Model/` |
+| Controller | Static + EditMode + PlayMode | `Validate state machine changes` |
+| Input | Static + Editor + PlayMode | `Validate input handling` |
+| Animation | Static + PlayMode | `Validate animation timing` |
+| Scene/Prefab | Static + Editor | `Check prefab wiring` |
+| UI | Static + Editor + PlayMode | `Validate UI button flow` |
+| Runtime Bug | Static + Editor + PlayMode + Probes | `Debug PlayMode-only issue` |
+| Pre-acceptance | All layers | `Run full pre-acceptance sweep` |
+
 ## Output Format
 
 Every validation produces a structured report:

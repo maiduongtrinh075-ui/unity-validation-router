@@ -280,3 +280,73 @@ Use this guide when the validation router encounters issues.
 2. Complete available layers (static, EditMode)
 3. Report as "Conditionally acceptable with known gaps"
 4. Provide manual testing steps for the user
+
+## Error Codes
+<!-- 错误代码：标准化错误标识 -->
+
+When reporting issues, use these error codes for consistency:
+
+### Preflight Errors (UVR-Pxxx)
+
+| Code | Name | Description |
+|------|------|-------------|
+| `UVR-P001` | `DEPENDENCY_NOT_FOUND` | Required child skill `unity-cli-loop` not installed |
+| `UVR-P002` | `UNITY_NOT_CONNECTED` | Unity Editor not reachable via MCP/uLoop |
+| `UVR-P003` | `COMPILATION_FAILED` | Project has compilation errors, cannot proceed |
+| `UVR-P004` | `SCENE_UNKNOWN` | Target scene not specified or could not be inferred |
+| `UVR-P005` | `UNITY_VERSION_INCOMPATIBLE` | Unity Editor version incompatible with uLoop |
+
+### Routing Errors (UVR-Rxxx)
+
+| Code | Name | Description |
+|------|------|-------------|
+| `UVR-R001` | `ROUTE_MISMATCH` | Selected route doesn't match change type |
+| `UVR-R002` | `LAYER_SKIPPED_REQUIRED` | Required layer skipped without justification |
+| `UVR-R003` | `CONFIG_NOT_LOADED` | `validation-config.yaml` not found or invalid |
+| `UVR-R004` | `PATTERN_NO_MATCH` | File patterns don't match project structure |
+
+### PlayMode Errors (UVR-Exxx)
+
+| Code | Name | Description |
+|------|------|-------------|
+| `UVR-E001` | `PLAYMODE_START_FAILED` | Cannot enter PlayMode (compilation or infinite loop) |
+| `UVR-E002` | `INPUT_SIMULATION_FAILED` | Click/drag simulation has no effect |
+| `UVR-E003` | `STATE_STUCK` | System stuck after action (input lock or phase) |
+| `UVR-E004` | `RECORD_REPLAY_FAILED` | Input recording/replay incompatible |
+| `UVR-E005` | `SCREENSHOT_HANG` | Screenshot capture timeout |
+| `UVR-E006` | `EVIDENCE_MISSING` | Required evidence not captured |
+
+### Timeout Errors (UVR-Txxx)
+
+| Code | Name | Description |
+|------|------|-------------|
+| `UVR-T001` | `CHILD_SKILL_TIMEOUT` | Child skill execution exceeded timeout |
+| `UVR-T002` | `EDITOR_FROZEN` | Unity Editor unresponsive |
+| `UVR-T003` | `OPERATION_TIMEOUT` | Long-running operation exceeded limit |
+
+### Output Errors (UVR-Oxxx)
+
+| Code | Name | Description |
+|------|------|-------------|
+| `UVR-O001` | `VERDICT_VAGUE` | Verdict lacks clear next action |
+| `UVR-O002` | `EVIDENCE_INCOMPLETE` | Report claims pass without required evidence |
+| `UVR-O003` | `BLOCKER_UNREPORTED` | Environment blocker not explicitly stated |
+
+### Using Error Codes
+
+In output reports, include error codes when issues occur:
+
+```text
+Blockers:
+- [UVR-P002] Unity Editor not connected
+  Action: Open Unity Editor with target project
+
+Findings:
+- [UVR-E003] Input lock stuck after action completion
+  State: InputLock.IsLocked = true (expected: false)
+```
+
+This format allows:
+1. Quick identification of issue type
+2. Automated tracking of common problems
+3. Clear communication between user and skill
